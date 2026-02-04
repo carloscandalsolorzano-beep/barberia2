@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberPRO - Clean Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; scroll-behavior: smooth; }
+        .accent-color { color: #2563eb; }
+        .accent-bg { background: #2563eb; }
+        .card-shadow { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+        .input-style { background: #f1f5f9; border: 1px solid #e2e8f0; transition: 0.3s; color: #1e293b; }
+        .input-style:focus { background: #ffffff; border-color: #2563eb; ring: 2px; ring-color: #2563eb; outline: none; }
+        .btn-primary { background: #2563eb; color: #ffffff; transition: 0.3s; font-weight: 700; }
+        .btn-primary:hover { background: #1d4ed8; transform: translateY(-2px); shadow: 0 10px 15px rgba(37, 99, 235, 0.3); }
+        .img-rounded { border-radius: 24px; transition: 0.4s; }
+        .img-rounded:hover { transform: scale(1.02); }
+        select option { background: #ffffff; color: #1e293b; }
+        /* Mapa limpio sin filtros negativos */
+        .map-container { border-radius: 24px; border: 1px solid #e2e8f0; overflow: hidden; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="p-6 max-w-7xl mx-auto flex justify-between items-center">
+        <div class="text-2xl font-extrabold tracking-tighter flex items-center gap-2">
+            <div class="w-8 h-8 accent-bg rounded-lg flex items-center justify-center text-white text-sm">B</div>
+            BARBER<span class="accent-color">PRO</span>
+        </div>
+        <div class="hidden md:block text-[10px] font-bold tracking-widest text-slate-400 uppercase">A Coruña • Luxury Booking</div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-12">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            
+            <div class="space-y-8 text-center lg:text-left">
+                <h1 class="text-5xl lg:text-7xl font-extrabold leading-tight tracking-tight text-slate-900">
+                    Reserva tu estilo <br><span class="accent-color text-4xl lg:text-6xl italic">sin complicaciones.</span>
+                </h1>
+                <p class="text-slate-500 text-lg max-w-lg mx-auto lg:mx-0">
+                    Un sistema diseñado para quienes valoran la puntualidad y la higiene. Gestión inteligente conectada a Google Calendar.
+                </p>
+                
+                <div class="flex flex-wrap justify-center lg:justify-start gap-6">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-shield-alt accent-color"></i>
+                        <span class="text-sm font-semibold">Cero Solapamientos</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fab fa-whatsapp accent-color"></i>
+                        <span class="text-sm font-semibold">Aviso Instantáneo</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-shadow p-8 lg:p-10 rounded-[32px]">
+                <form id="reservaForm" class="space-y-5">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 block">Selecciona un Servicio</label>
+                        <select id="servicio" class="w-full input-style p-4 rounded-2xl outline-none" required>
+                            <option value="" disabled selected>Elegir...</option>
+                            <option value="Corte de Autor" data-duracion="30" data-barberos="barbero1,barbero2">Corte Clean (30 min) - 18€</option>
+                            <option value="Ritual de Barba" data-duracion="30" data-barberos="barbero2">Ritual Barba (30 min) - 12€</option>
+                            <option value="Experiencia Completa" data-duracion="60" data-barberos="barbero1,barbero2">Pack Completo (60 min) - 25€</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperPeluquero" class="opacity-30 pointer-events-none transition-all">
+                        <select id="peluquero" class="w-full input-style p-4 rounded-2xl outline-none"></select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" id="nombre" placeholder="Nombre" class="w-full input-style p-4 rounded-2xl" required>
+                        <input type="tel" id="telefono" placeholder="WhatsApp" class="w-full input-style p-4 rounded-2xl" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="date" id="fecha" class="w-full input-style p-4 rounded-2xl" required>
+                        <select id="hora" class="w-full input-style p-4 rounded-2xl" required>
+                            <option value="">Hora...</option>
+                        </select>
+                    </div>
+
+                    <div id="statusDia" class="text-center py-2 text-[10px] font-bold hidden"></div>
+
+                    <button type="submit" id="btn" class="w-full btn-primary py-5 rounded-2xl shadow-lg shadow-blue-500/20 uppercase tracking-widest">
+                        Confirmar Cita
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <section class="max-w-7xl mx-auto px-6 py-20">
+        <h2 class="text-3xl font-extrabold text-slate-900 mb-10 text-center lg:text-left">Nuestros Trabajos</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=500" class="w-full aspect-[4/5] object-cover img-rounded">
+            <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500" class="w-full aspect-[4/5] object-cover img-rounded">
+            <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=500" class="w-full aspect-[4/5] object-cover img-rounded">
+            <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=500" class="w-full aspect-[4/5] object-cover img-rounded">
+        </div>
+    </section>
+
+    <section class="bg-white py-20">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-3 gap-12">
+            <div class="text-center lg:text-left">
+                <p class="text-6xl font-extrabold text-slate-900 leading-none">4.9</p>
+                <div class="text-amber-400 my-4">★★★★★</div>
+                <p class="text-sm font-bold text-slate-400 uppercase tracking-tighter">Basado en 184 reseñas reales</p>
+            </div>
+            <div class="lg:col-span-2 space-y-6">
+                <div class="p-6 border-b border-slate-100">
+                    <p class="font-bold text-slate-900 mb-2 italic text-lg">"El sistema es súper rápido, me encanta la limpieza del local y del servicio."</p>
+                    <span class="text-xs font-bold text-blue-600">RAÚL CASADO</span>
+                </div>
+                <div class="p-6 border-b border-slate-100">
+                    <p class="font-bold text-slate-900 mb-2 italic text-lg">"Por fin una barbería en Coruña con reservas que funcionan de verdad."</p>
+                    <span class="text-xs font-bold text-blue-600">ANDRÉS M.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 py-20">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <h3 class="text-3xl font-extrabold text-slate-900 italic">Visítanos en A Coruña</h3>
+                <p class="text-slate-500">Rúa Real, 15, 15003 A Coruña, España</p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-12 h-12 card-shadow rounded-full flex items-center justify-center accent-color hover:bg-blue-50 transition-all"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="w-12 h-12 card-shadow rounded-full flex items-center justify-center accent-color hover:bg-blue-50 transition-all"><i class="fab fa-tiktok"></i></a>
+                </div>
+                <div class="p-6 card-shadow rounded-[24px]">
+                    <h4 class="font-bold text-slate-900 mb-4 uppercase text-xs tracking-widest">Horarios</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span>Lunes a Viernes</span><span class="font-bold">10:00 - 20:30</span></div>
+                        <div class="flex justify-between accent-color"><span>Sábados</span><span class="font-bold">09:00 - 14:00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="map-container h-[400px]">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2900.5186055554316!2d-8.401147523419572!3d43.37138377111718!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd2e7cf172a5067d%3A0xc3f58a9e1d87e07e!2sR%C3%BAa%20Real%2C%20A%20Coru%C3%B1a!5e0!3m2!1ses!2ses!4v1700000000000!5m2!1ses!2ses" 
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 text-center text-slate-400 text-[10px] font-bold tracking-widest uppercase border-t border-slate-100">
+        © 2026 BarberPRO Coruña • Todos los derechos reservados
+    </footer>
+
+    <script>
+        // Mantenemos tu lógica de Google Script intacta (Usa tu URL aquí)
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxlukyz6NR_NAaOyryy80lhPtHhbcFIKQLyufzSFkqzR5abKXqhDpTqmmLtkwQLY_rl/exec"; 
+
+        const servicio = document.getElementById('servicio');
+        const peluquero = document.getElementById('peluquero');
+        const wrapper = document.getElementById('wrapperPeluquero');
+        const fecha = document.getElementById('fecha');
+        const hora = document.getElementById('hora');
+        const status = document.getElementById('statusDia');
+        const btn = document.getElementById('btn');
+        const form = document.getElementById('reservaForm');
+
+        servicio.onchange = () => {
+            const lista = servicio.options[servicio.selectedIndex].dataset.barberos.split(',');
+            peluquero.innerHTML = '';
+            lista.forEach(b => {
+                const label = b === 'barbero1' ? 'Barbero 1' : 'Barbero 2';
+                peluquero.innerHTML += `<option value="${b}">${label}</option>`;
+            });
+            wrapper.style.opacity = "1"; wrapper.style.pointerEvents = "auto";
+            if(fecha.value) cargarHuecos();
+        };
+
+        [fecha, peluquero].forEach(el => el.onchange = cargarHuecos);
+
+        async function cargarHuecos() {
+            if(!fecha.value || !servicio.value || !peluquero.value) return;
+            hora.innerHTML = '<option>...</option>';
+            const dur = parseInt(servicio.options[servicio.selectedIndex].dataset.duracion);
+            try {
+                const res = await fetch(`${URL_SCRIPT}?peluquero=${peluquero.value}&fecha=${fecha.value}`);
+                const ocupados = await res.json();
+                const dSem = new Date(fecha.value).getUTCDay();
+                let slots = (dSem >= 1 && dSem <= 5) ? [...gen(10, 14), ...gen(16.5, 20.5)] : gen(9, 14);
+
+                const libres = slots.filter((s, i) => {
+                    if (ocupados.includes(s)) return false;
+                    if (dur === 60) {
+                        const siguienteSlot = slots[i+1];
+                        if (!siguienteSlot || ocupados.includes(siguienteSlot)) return false;
+                    }
+                    return true;
+                });
+                
+                status.classList.remove('hidden');
+                status.innerHTML = libres.length ? "DISPONIBLE" : "COMPLETO";
+                status.className = libres.length ? "text-blue-600 text-[10px] font-black" : "text-red-500 text-[10px] font-black";
+                hora.innerHTML = libres.length ? '' : '<option disabled>OCUPADO</option>';
+                libres.forEach(h => hora.innerHTML += `<option value="${h}">${h}</option>`);
+            } catch (e) { hora.innerHTML = '<option>?</option>'; }
+        }
+
+        function gen(i, f) {
+            let r = [];
+            for(let m = i*60; m < f*60; m+=30) r.push(`${Math.floor(m/60).toString().padStart(2,'0')}:${(m%60).toString().padStart(2,'0')}`);
+            return r;
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            if (btn.dataset.wa === "true") {
+                window.open(btn.dataset.link, '_blank');
+                location.reload();
+                return;
+            }
+            btn.innerText = "ENVIANDO..."; btn.disabled = true;
+            const d = {
+                peluquero: peluquero.value,
+                nombre: document.getElementById('nombre').value,
+                telefono: document.getElementById('telefono').value,
+                fecha: fecha.value,
+                hora: hora.value,
+                servicio: servicio.options[servicio.selectedIndex].text,
+                duracion: servicio.options[servicio.selectedIndex].dataset.duracion
+            };
+            try {
+                await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify(d) });
+                const bNom = peluquero.options[peluquero.selectedIndex].text;
+                let num = d.telefono.replace(/\D/g, '');
+                if (num.length === 9) num = '34' + num;
+                const msj = `¡Hola! Soy ${d.nombre}. Acabo de reservar un ${d.servicio} con ${bNom} para el día ${d.fecha} a las ${d.hora}.`;
+                btn.disabled = false;
+                btn.dataset.wa = "true";
+                btn.dataset.link = `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(msj)}`;
+                btn.innerText = "WHATSAPP DE CONFIRMACIÓN";
+                btn.className = "w-full bg-green-500 text-white py-5 rounded-2xl font-black uppercase tracking-widest shadow-lg shadow-green-200";
+                alert(`¡Éxito! Tu cita se ha registrado.\n\nPulsa de nuevo para enviar el WhatsApp.`);
+            } catch (err) {
+                alert("Error");
+                btn.disabled = false;
+                btn.innerText = "REINTENTAR";
+            }
+        };
+    </script>
+</body>
+</html>
